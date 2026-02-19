@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(active)">
+    <div class="sidebar-brand">
+        <a href="/dashboard" class="brand-logo">
+            <div class="brand-icon">N</div>
+            <span class="brand-name">Nexa<span>Bank</span></span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+
+        <a th:href="@{/dashboard}"
+           th:class="${active == 'dashboard'} ? 'nav-item active' : 'nav-item'">
+            <span class="nav-icon">📊</span> Dashboard
+        </a>
+
+        <a th:href="@{/accounts}"
+           th:class="${active == 'accounts'} ? 'nav-item active' : 'nav-item'">
+            <span class="nav-icon">🏦</span> My Accounts
+        </a>
+
+        <div class="nav-section-label">Transactions</div>
+
+        <a th:href="@{/transfer}"
+           th:class="${active == 'transfer'} ? 'nav-item active' : 'nav-item'">
+            <span class="nav-icon">↗</span> Transfer
+        </a>
+
+        <a th:href="@{/deposit}"
+           th:class="${active == 'deposit'} ? 'nav-item active' : 'nav-item'">
+            <span class="nav-icon">⬇</span> Deposit
+        </a>
+
+        <div class="nav-section-label">Account</div>
+
+        <a th:href="@{/profile}"
+           th:class="${active == 'profile'} ? 'nav-item active' : 'nav-item'">
+            <span class="nav-icon">👤</span> Profile
+        </a>
+
+        <a th:href="@{/h2-console}" target="_blank" class="nav-item">
+            <span class="nav-icon">🗄</span> Database
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-mini">
+            <div class="user-mini-avatar" th:if="${user != null}">
+                <img th:if="${user.avatarUrl != null}" th:src="${user.avatarUrl}" alt="avatar"/>
+                <span th:if="${user.avatarUrl == null}" th:text="${user.fullName.charAt(0)}">A</span>
+            </div>
+            <div class="user-mini-info">
+                <div class="user-mini-name" th:text="${user != null ? user.fullName : 'User'}">User</div>
+                <div class="user-mini-role" th:text="${user != null ? user.email : ''}">email</div>
+            </div>
+        </div>
+        <a th:href="@{/auth/logout}" class="nav-item" style="margin-top:4px; color:var(--red)">
+            <span class="nav-icon">🚪</span> Sign Out
+        </a>
+    </div>
+</aside>
+</body>
+</html>

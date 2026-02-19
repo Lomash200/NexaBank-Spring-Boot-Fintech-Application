@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard — NexaBank</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+        <div class="topbar">
+            <div class="topbar-title">
+                <h1>Dashboard</h1>
+                <p th:text="'Good day, ' + ${user.fullName} + '! Here\'s your financial overview.'"></p>
+            </div>
+            <div class="topbar-actions">
+                <a th:href="@{/deposit}" class="btn btn-outline btn-sm">+ Deposit</a>
+                <a th:href="@{/transfer}" class="btn btn-primary btn-sm">↗ Transfer</a>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <!-- Flash messages -->
+            <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+            <div th:if="${error}" class="alert alert-danger">⚠️ <span th:text="${error}"></span></div>
+
+            <!-- STATS ROW -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon green">💰</div>
+                    <div class="stat-value" style="color:var(--emerald)"
+                         th:text="${primaryAccount != null} ? '$' + ${#numbers.formatDecimal(primaryAccount.balance,1,'COMMA',2,'POINT')} : '$0.00'">$0.00</div>
+                    <div class="stat-label">Total Balance</div>
+                    <div class="stat-change">↑ Primary Account</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon gold">🏦</div>
+                    <div class="stat-value" style="color:var(--gold)" th:text="${accounts.size()}">0</div>
+                    <div class="stat-label">Active Accounts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">📋</div>
+                    <div class="stat-value" th:text="${recentTransactions != null} ? ${recentTransactions.size()} : '0'">0</div>
+                    <div class="stat-label">Recent Transactions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div class="stat-value" style="color:var(--emerald)">Active</div>
+                    <div class="stat-label">Account Status</div>
+                </div>
+            </div>
+
+            <div class="grid-1-2">
+                <!-- Accounts Column -->
+                <div>
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">Your Accounts</div>
+                            <div class="section-subtitle" th:text="${accounts.size()} + ' account(s) linked'"></div>
+                        </div>
+                        <a href="#" class="btn btn-ghost btn-sm">+ New</a>
+                    </div>
+
+                    <div th:if="${accounts.isEmpty()}" class="empty-state">
+                        <div class="empty-state-icon">🏦</div>
+                        <div class="empty-state-title">No accounts yet</div>
+                    </div>
+
+                    <div th:each="account : ${accounts}" style="margin-bottom:16px;">
+                        <a th:href="@{'/accounts/' + ${account.id} + '/transactions'}" style="text-decoration:none;">
+                            <div class="account-card">
+                                <div class="account-type-badge">
+                                    <span th:text="${account.accountType == T(com.fintech.model.BankAccount.AccountType).SAVINGS} ? '💎' : '🏧'"></span>
+                                    <span th:text="${account.accountType}"></span>
+                                </div>
+                                <div class="account-balance-label">Available Balance</div>
+                                <div class="account-balance">
+                                    <span class="currency">$</span>
+                                    <span th:text="${#numbers.formatDecimal(account.balance,1,'COMMA',2,'POINT')}">0.00</span>
+                                </div>
+                                <div class="account-number" th:text="${account.accountNumber}">ACC000000000</div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card" style="margin-top:20px;">
+                        <div class="card-header">
+                            <div class="card-title">Quick Actions</div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <a th:href="@{/transfer}" class="btn btn-outline btn-full">↗ Transfer</a>
+                            <a th:href="@{/deposit}" class="btn btn-ghost btn-full">⬇ Deposit</a>
+                            <a th:href="@{/accounts}" class="btn btn-ghost btn-full">🏦 Accounts</a>
+                            <a th:href="@{/profile}" class="btn btn-ghost btn-full">👤 Profile</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Column -->
+                <div>
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">Recent Transactions</div>
+                            <div class="section-subtitle">Last 5 movements</div>
+                        </div>
+                        <a th:href="${primaryAccount != null} ? @{'/accounts/' + ${primaryAccount.id} + '/transactions'} : '#'"
+                           class="btn btn-ghost btn-sm">View all</a>
+                    </div>
+
+                    <div class="card">
+                        <div th:if="${recentTransactions == null or recentTransactions.isEmpty()}" class="empty-state">
+                            <div class="empty-state-icon">📋</div>
+                            <div class="empty-state-title">No transactions yet</div>
+                            <div class="empty-state-text">Make a deposit or transfer to get started</div>
+                        </div>
+
+                        <table th:if="${recentTransactions != null and !recentTransactions.isEmpty()}" class="tx-table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="tx : ${recentTransactions}">
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:12px;">
+                                            <div class="tx-icon"
+                                                 th:style="${tx.amount.compareTo(T(java.math.BigDecimal).ZERO) > 0} ? 'background:var(--emerald-dim)' : 'background:var(--red-dim)'"
+                                                 th:text="${tx.amount.compareTo(T(java.math.BigDecimal).ZERO) > 0} ? '⬇' : '⬆'">
+                                            </div>
+                                            <div>
+                                                <div style="font-weight:600;font-size:14px;" th:text="${tx.description}">Description</div>
+                                                <div style="font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;" th:text="${tx.transactionId}">TXN</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="color:var(--text-secondary);font-size:13px;"
+                                        th:text="${#temporals.format(tx.createdAt,'MMM dd, HH:mm')}">Jan 01</td>
+                                    <td>
+                                        <span th:class="${tx.amount.compareTo(T(java.math.BigDecimal).ZERO) > 0} ? 'tx-amount-positive' : 'tx-amount-negative'"
+                                              th:text="${tx.amount.compareTo(T(java.math.BigDecimal).ZERO) > 0} ? '+$' + ${#numbers.formatDecimal(tx.amount.abs(),1,'COMMA',2,'POINT')} : '-$' + ${#numbers.formatDecimal(tx.amount.abs(),1,'COMMA',2,'POINT')}">
+                                        </span>
+                                    </td>
+                                    <td><span class="badge badge-success" th:text="${tx.status}">COMPLETED</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

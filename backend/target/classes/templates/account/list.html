@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Accounts — NexaBank</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar" th:replace="~{fragments/sidebar :: sidebar('accounts')}"></aside>
+    <main class="main-content">
+        <div class="topbar">
+            <div class="topbar-title">
+                <h1>My Accounts</h1>
+                <p th:text="${accounts.size()} + ' account(s) active'"></p>
+            </div>
+        </div>
+        <div class="page-content">
+            <div class="grid-2">
+                <a th:each="account : ${accounts}"
+                   th:href="@{'/accounts/' + ${account.id} + '/transactions'}"
+                   style="text-decoration:none;">
+                    <div class="account-card">
+                        <div class="account-type-badge">
+                            <span th:text="${account.accountType == T(com.fintech.model.BankAccount.AccountType).SAVINGS} ? '💎' : '🏧'"></span>
+                            <span th:text="${account.accountType}"></span>
+                        </div>
+                        <div class="account-balance-label">Available Balance</div>
+                        <div class="account-balance">
+                            <span class="currency">$</span>
+                            <span th:text="${#numbers.formatDecimal(account.balance,1,'COMMA',2,'POINT')}">0.00</span>
+                        </div>
+                        <div class="account-number" th:text="${account.accountNumber}"></div>
+                        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+                            <span class="badge badge-success" th:text="${account.status}">ACTIVE</span>
+                            <span style="font-size:12px;color:var(--text-muted);">Click to view transactions →</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

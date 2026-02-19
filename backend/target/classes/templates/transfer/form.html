@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Transfer Money — NexaBank</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar" th:replace="~{fragments/sidebar :: sidebar('transfer')}"></aside>
+    <main class="main-content">
+        <div class="topbar">
+            <div class="topbar-title">
+                <h1>Transfer Money</h1>
+                <p>Send funds to any NexaBank account instantly</p>
+            </div>
+            <a th:href="@{/dashboard}" class="btn btn-ghost btn-sm">← Back</a>
+        </div>
+        <div class="page-content">
+            <div style="max-width:620px; margin:0 auto;">
+                <div th:if="${error}" class="alert alert-danger">⚠️ <span th:text="${error}"></span></div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">💸 New Transfer</div>
+                            <div class="card-subtitle">Transfers are instant and free between NexaBank accounts</div>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/transfer}" th:object="${transferRequest}" method="post">
+                        <div class="form-group">
+                            <label class="form-label">From Account</label>
+                            <select th:field="*{fromAccountId}" class="form-control">
+                                <option value="" disabled>Select source account</option>
+                                <option th:each="acc : ${accounts}"
+                                        th:value="${acc.id}"
+                                        th:text="${acc.accountType} + ' — ' + ${acc.accountNumber} + ' ($' + ${#numbers.formatDecimal(acc.balance,1,'COMMA',2,'POINT')} + ')'">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Recipient Account Number</label>
+                            <div class="input-group">
+                                <span class="input-prefix">#</span>
+                                <input type="text" th:field="*{receiverAccountNumber}"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('receiverAccountNumber')} ? 'is-invalid'"
+                                       placeholder="ACC123456789"/>
+                            </div>
+                            <div th:if="${#fields.hasErrors('receiverAccountNumber')}" class="form-error" th:errors="*{receiverAccountNumber}"></div>
+                            <div class="form-hint">Ask the recipient for their account number</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Amount (USD)</label>
+                            <div class="input-group">
+                                <span class="input-prefix">$</span>
+                                <input type="number" th:field="*{amount}"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('amount')} ? 'is-invalid'"
+                                       placeholder="0.00" step="0.01" min="0.01"/>
+                            </div>
+                            <div th:if="${#fields.hasErrors('amount')}" class="form-error" th:errors="*{amount}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Description <span style="color:var(--text-muted)">(optional)</span></label>
+                            <input type="text" th:field="*{description}"
+                                   class="form-control no-icon"
+                                   placeholder="Rent, Bills, Gift…"/>
+                        </div>
+
+                        <hr class="divider">
+
+                        <div style="background:var(--gold-dim); border:1px solid rgba(212,168,67,0.2); border-radius:10px; padding:16px; margin-bottom:20px;">
+                            <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--gold); font-weight:600; margin-bottom:6px;">
+                                ⚡ Transfer Summary
+                            </div>
+                            <div style="font-size:13px; color:var(--text-secondary);">Transfers are processed instantly. Fees: <strong style="color:var(--emerald)">$0.00</strong></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-full btn-lg">
+                            ↗ Send Transfer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
